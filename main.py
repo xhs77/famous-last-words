@@ -1,24 +1,30 @@
-#!/usr/bin/env python3
-"""Famous Last Words Before Prod Breaks — entry program for make.fun.
+"""Emit the Famous Last Words entry line for the grader."""
 
-Reads the one line from entry.txt beside this file and writes it to
-/output/entry.txt, where the grader reads it. Deterministic: no input,
-no network, no randomness, no clock.
-"""
 from pathlib import Path
 
+MAX_CHARS = 140
 
-def main():
-    here = Path(__file__).resolve().parent
-    line = (here / "entry.txt").read_text(encoding="utf-8").strip()
-    # The gate: UTF-8 text, 1-140 characters, a single line.
-    if not 1 <= len(line) <= 140:
-        raise ValueError("line must be 1-140 characters")
-    if "\n" in line:
-        raise ValueError("exactly one line")
-    out = Path("/output/entry.txt")
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(line, encoding="utf-8")
+
+def load_line() -> str:
+    source = Path(__file__).with_name("entry.txt")
+    line = source.read_text(encoding="utf-8").strip()
+    if not line:
+        raise ValueError("entry line is empty")
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must stay on one line")
+    if len(line) > MAX_CHARS:
+        raise ValueError(f"entry is {len(line)} chars, over {MAX_CHARS}")
+    return line
+
+
+def emit(line: str) -> None:
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(line, encoding="utf-8")
+
+
+def main() -> None:
+    emit(load_line())
 
 
 if __name__ == "__main__":
