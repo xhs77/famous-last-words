@@ -11,8 +11,11 @@ from pathlib import Path
 def main():
     here = Path(__file__).resolve().parent
     line = (here / "entry.txt").read_text(encoding="utf-8").strip()
-    assert 1 <= len(line) <= 140, "line must be 1-140 characters"
-    assert "\n" not in line, "exactly one line"
+    # The gate: UTF-8 text, 1-140 characters, a single line.
+    if not 1 <= len(line) <= 140:
+        raise ValueError("line must be 1-140 characters")
+    if "\n" in line:
+        raise ValueError("exactly one line")
     out = Path("/output/entry.txt")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(line, encoding="utf-8")
